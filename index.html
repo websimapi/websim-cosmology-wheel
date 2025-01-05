@@ -82,6 +82,7 @@
       border-radius: 50%;
       /* Slight pulsing to radiate cosmic energy */
       animation: cosmicPulse 6s ease-in-out infinite;
+      z-index: 10;
     }
     @keyframes cosmicPulse {
       0%, 100% { transform: scale(1); }
@@ -148,6 +149,45 @@
       0% { filter: hue-rotate(0deg) saturate(1); }
       100% { filter: hue-rotate(360deg) saturate(2); }
     }
+
+    /* Additional cosmic vibes shooting out */
+    #shootingCosmos {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 400px;
+      height: 400px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      z-index: 5;
+      opacity: 0;
+      background: 
+        radial-gradient(rgba(255,255,255,0.2), transparent 40%), 
+        conic-gradient(
+          from 0deg, 
+          rgba(255,255,255,0.2) 0% 10%, 
+          transparent 10% 20%, 
+          rgba(255,255,255,0.2) 20% 30%, 
+          transparent 30% 40%, 
+          rgba(255,255,255,0.2) 40% 50%, 
+          transparent 50% 60%, 
+          rgba(255,255,255,0.2) 60% 70%, 
+          transparent 70% 80%, 
+          rgba(255,255,255,0.2) 80% 90%, 
+          transparent 90% 100%
+        );
+      animation: cosmicSpin 2s linear infinite;
+      transition: opacity 0.4s;
+      mix-blend-mode: screen;
+    }
+    @keyframes cosmicSpin {
+      0% {
+        transform: translate(-50%, -50%) rotate(0deg);
+      }
+      100% {
+        transform: translate(-50%, -50%) rotate(360deg);
+      }
+    }
   </style>
 </head>
 <body>
@@ -163,6 +203,8 @@
   <svg id="wheel" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"></svg>
 </div>
 
+<div id="shootingCosmos"></div>
+
 <div id="result"></div>
 
 <script>
@@ -171,6 +213,7 @@
   const addCategoryBtn = document.getElementById('addCategoryBtn');
   const categoryInput = document.getElementById('categoryInput');
   const result = document.getElementById('result');
+  const shootingCosmos = document.getElementById('shootingCosmos');
 
   let categories = [];
   let currentRotation = 0;
@@ -270,6 +313,7 @@
     if (animationInProgress || !categories.length) return;
 
     animationInProgress = true;
+    shootingCosmos.style.opacity = '1';
 
     const randomSpin = Math.floor(Math.random() * 360 * 5) + 360 * 5;
     currentRotation += randomSpin;
@@ -292,6 +336,8 @@
       currentRotation = finalDestination;
       wheel.style.transition = 'none';
       wheel.style.transform = `rotate(${finalDestination}deg)`;
+
+      shootingCosmos.style.opacity = '0';
     }, 4000);
   });
 
