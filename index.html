@@ -91,12 +91,15 @@ body::after {
 }
 
 #controls {
-  margin-top: 30px;
-  margin-bottom: 20px;
-  z-index: 101;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  position: fixed;
+  top: 20px;
+  left: 200px;
+  transform: none;
+  background: rgba(0,0,0,0.7);
+  padding: 15px;
+  border-radius: 10px;
+  z-index: 201;
+  box-shadow: 0 0 20px rgba(122, 0, 245, 0.3);
 }
 
 #controls input[type="text"] {
@@ -106,13 +109,12 @@ body::after {
   border-radius: 4px;
   background-color: #100020;
   color: #E0E0E0;
-  margin-bottom: 10px;
 }
 
 #controls button {
   padding: 8px 15px;
   font-size: 16px;
-  margin: 5px 5px;
+  margin: 0 5px;
   cursor: pointer;
   border: none;
   border-radius: 4px;
@@ -126,26 +128,17 @@ body::after {
   transform: scale(1.05);
 }
 
-/* Modified to position the wheel in 3D above the cosmic background */
 #wheelContainer {
-  position: absolute;
-  top: 80px;
-  left: 50px;
-  display: inline-block;
-  box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
-  border-radius: 50%;
-  animation: cosmicPulse 6s ease-in-out infinite;
+  position: fixed;
+  top: 100px;
+  left: 200px;
   transform: perspective(800px) rotateX(15deg);
-  transform-style: preserve-3d;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   z-index: 200;
 }
 
-@keyframes cosmicPulse {
-  0%, 100% { transform: scale(1) perspective(800px) rotateX(15deg); }
-  50% { transform: scale(1.05) perspective(800px) rotateX(15deg); }
-}
-
-/* Swirling cosmic aura around wheel */
 #wheelContainer::before {
   content: "";
   position: absolute;
@@ -169,8 +162,8 @@ body::after {
 }
 
 #wheel {
-  width: 400px;
-  height: 400px;
+  width: 300px;
+  height: 300px;
   transform: rotate(0deg);
   transition: transform 4s cubic-bezier(0.25, 1, 0.25, 1);
   border-radius: 50%;
@@ -190,10 +183,49 @@ body::after {
 }
 
 #result {
-  margin-top: 30px;
-  font-size: 20px;
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  left: auto;
+  transform: none;
+  background: rgba(0,0,0,0.7);
+  padding: 20px 30px;
+  border-radius: 15px;
+  z-index: 201;
+  font-size: 24px;
   font-weight: bold;
-  text-shadow: 0 0 5px #FFFFFF, 0 0 10px #FF00FF;
+  min-width: 300px;
+  text-align: center;
+  border: 2px solid rgba(187,134,252,0.5);
+  box-shadow: 
+    0 0 15px rgba(255, 0, 255, 0.3),
+    inset 0 0 20px rgba(187,134,252,0.3);
+  background: linear-gradient(
+    45deg,
+    rgba(0,0,0,0.7),
+    rgba(122,0,245,0.3),
+    rgba(187,134,252,0.3),
+    rgba(0,0,0,0.7)
+  );
+  animation: cosmicPulse 2s ease-in-out infinite;
+}
+
+@keyframes cosmicPulse {
+  0% {
+    box-shadow: 
+      0 0 15px rgba(255,0,255,0.3),
+      inset 0 0 20px rgba(187,134,252,0.3);
+  }
+  50% {
+    box-shadow:
+      0 0 25px rgba(255,0,255,0.5),
+      inset 0 0 30px rgba(187,134,252,0.5);
+  }
+  100% {
+    box-shadow:
+      0 0 15px rgba(255,0,255,0.3),
+      inset 0 0 20px rgba(187,134,252,0.3);
+  }
 }
 
 /* Hover glow for slices */
@@ -211,32 +243,88 @@ path.slice {
   100% { filter: hue-rotate(360deg) saturate(2); }
 }
 
-/* Responsive adjustments */
-@media (max-width: 768px) {
-  #wheelContainer {
-    position: static;
-    margin: 0 auto;
-    transform: perspective(400px) rotateX(15deg);
+/* Update wheel text font size and styling */
+text.wheel-text { 
+  font-size: 7.5px !important; 
+  font-weight: 900; 
+  text-transform: uppercase;
+  text-shadow: 0 0 3px rgba(255,255,255,0.5);
+}
+
+/* Style for spin button mini-wheel */
+#spinBtnWheel {
+  width: 30px;
+  height: 30px;
+  vertical-align: middle;
+  margin-left: 5px;
+  animation: spin-glow 2s ease-in-out infinite;
+}
+
+@keyframes spin-glow {
+  0% { filter: drop-shadow(0 0 2px #7A00F5); }
+  50% { filter: drop-shadow(0 0 8px #BB86FC); }
+  100% { filter: drop-shadow(0 0 2px #7A00F5); }
+}
+
+#spinBtn svg {
+  margin-left: 5px;
+  vertical-align: middle;
+}
+
+/* Add cosmic bullet styles */
+.cosmic-bullet {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  background: radial-gradient(circle at center, #BB86FC, transparent);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 1000;
+  filter: blur(2px);
+}
+
+.cosmic-bullet::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 200%;
+  height: 4px;
+  background: linear-gradient(90deg, transparent, #BB86FC, transparent);
+  transform: translate(-50%, -50%) rotate(var(--trail-angle));
+  transform-origin: center;
+  opacity: 0.8;
+}
+
+.cosmic-bullet::after {
+  content: '';
+  position: absolute; 
+  top: 50%;
+  left: 50%;
+  width: 300%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(187,134,252,0.4), transparent);
+  transform: translate(-50%, -50%) rotate(var(--trail-angle));
+  transform-origin: center;
+  filter: blur(2px);
+}
+
+@keyframes cosmicBullet {
+  0% {
+    transform: scale(0.1);
+    opacity: 1;
+    --trail-angle: 0deg;
   }
-  #wheel {
-    width: 280px;
-    height: 280px;
+  50% {
+    transform: scale(2);
+    opacity: 0.8;
+    --trail-angle: -45deg;
   }
-  #indicator {
-    top: -25px;
-    margin-left: -12px;
-    border-left: 12px solid transparent;
-    border-right: 12px solid transparent;
-    border-bottom: 24px solid #BB86FC;
-  }
-  #controls {
-    margin-top: 20px;
-  }
-  #controls input[type="text"] {
-    width: 80%;
-  }
-  #result {
-    font-size: 18px;
+  100% {
+    transform: scale(0.1); 
+    opacity: 0;
+    --trail-angle: -90deg;
   }
 }
 </style>
@@ -261,9 +349,11 @@ path.slice {
 const sunVertexShader = `
   varying vec2 vUv;
   varying vec3 vNormal;
+  varying vec3 vPosition;
   void main() {
     vUv = uv;
     vNormal = normalize(normalMatrix * normal);
+    vPosition = position;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
 `;
@@ -272,22 +362,84 @@ const sunFragmentShader = `
   uniform float time;
   varying vec2 vUv;
   varying vec3 vNormal;
+  varying vec3 vPosition;
   
+  float rand(vec2 n) { 
+    return fract(sin(dot(n, vec2(12.9898, 4.1414))) * 43758.5453);
+  }
+  
+  float noise(vec2 p){
+    vec2 ip = floor(p);
+    vec2 u = fract(p);
+    u = u*u*(3.0-2.0*u);
+    
+    float res = mix(
+      mix(rand(ip),rand(ip+vec2(1.0,0.0)),u.x),
+      mix(rand(ip+vec2(0.0,1.0)),rand(ip+vec2(1.0,1.0)),u.x),u.y);
+    return res*res;
+  }
+
+  float fbm(vec2 x) {
+    float v = 0.0;
+    float a = 0.5;
+    vec2 shift = vec2(100);
+    mat2 rot = mat2(cos(0.5), sin(0.5), -sin(0.5), cos(0.5));
+    for (int i = 0; i < 8; ++i) {
+      v += a * noise(x);
+      x = rot * x * 2.0 + shift;
+      a *= 0.5;
+    }
+    return v;
+  }
+
   void main() {
-    float intensity = pow(0.8 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 2.0);
-    vec3 sunColor = vec3(1.0, 0.85, 0.3);
-    vec3 atmosphereColor = vec3(1.0, 0.6, 0.1);
+    // Enhanced sun colors
+    vec3 sunCore = vec3(1.0, 0.6, 0.1);
+    vec3 sunSurface = vec3(0.98, 0.4, 0.01);
+    vec3 hotSpot = vec3(1.0, 0.95, 0.8);
+    vec3 plasmaColor = vec3(0.98, 0.6, 0.2);
     
-    // Create sun surface patterns
-    float pattern = sin(vUv.x * 20.0 + time) * sin(vUv.y * 20.0 + time) * 0.1;
+    // Create more complex surface patterns
+    float pattern1 = fbm(vUv * 30.0 + time * 0.8);
+    float pattern2 = fbm(vUv * 20.0 - time * 0.5);
+    float pattern3 = fbm(vUv * 15.0 + time * 0.3);
+    float pattern4 = fbm(vUv * 10.0 - time * 0.2);
     
-    vec3 finalColor = mix(sunColor, atmosphereColor, intensity + pattern);
+    // Enhanced pattern combination
+    float combinedPattern = pattern1 * 0.5 + pattern2 * 0.3 + pattern3 * 0.2;
+    
+    // Create dynamic sunspots
+    float sunspots = smoothstep(0.6, 0.7, pattern1) * smoothstep(0.5, 0.6, pattern2);
+    sunspots *= (1.0 - pattern3 * 0.5);
+    
+    // Create plasma effects
+    float plasma = fbm(vUv * 5.0 + time * 0.1) * fbm(vUv * 8.0 - time * 0.15);
+    float plasmaIntensity = smoothstep(0.4, 0.6, plasma);
+    
+    // Enhanced edge glow
+    float edgeGlow = pow(1.0 - abs(dot(vNormal, vec3(0.0, 0.0, 1.0))), 3.0);
+    
+    // Height-based granulation
+    float granulation = fbm(vPosition.xy * 0.1 + time * 0.05);
+    
+    // Final color mixing with enhanced effects
+    vec3 finalColor = mix(sunCore, sunSurface, combinedPattern);
+    finalColor = mix(finalColor, vec3(0.2, 0.1, 0.05), sunspots * 0.7); // Darker sunspots
+    finalColor = mix(finalColor, plasmaColor, plasmaIntensity * 0.4);
+    finalColor = mix(finalColor, hotSpot, edgeGlow);
+    finalColor *= 1.0 + granulation * 0.2;
+    
+    // Add pulsing intensity variation
+    finalColor *= 1.0 + 0.15 * sin(time * 0.5);
+    
     gl_FragColor = vec4(finalColor, 1.0);
   }
 `;
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 10000);
+camera.position.set(0, 200, 800);
+camera.lookAt(scene.position);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -299,7 +451,7 @@ const ambientLight = new THREE.AmbientLight(0x222244, 0.5);
 scene.add(ambientLight);
 
 // Enhanced sun light
-const sunLight = new THREE.PointLight(0xffffff, 2, 1000);
+const sunLight = new THREE.PointLight(0xffffff, 3, 1000);
 sunLight.position.set(0, 0, 0);
 scene.add(sunLight);
 
@@ -326,7 +478,7 @@ const starField = new THREE.Points(starsGeometry, starsMaterial);
 scene.add(starField);
 
 // Enhanced sun with custom shader
-const sunGeometry = new THREE.SphereGeometry(50, 128, 128);
+const sunGeometry = new THREE.SphereGeometry(50, 256, 256);
 const sunMaterial = new THREE.ShaderMaterial({
   uniforms: {
     time: { value: 0 }
@@ -337,6 +489,68 @@ const sunMaterial = new THREE.ShaderMaterial({
 });
 const sun = new THREE.Mesh(sunGeometry, sunMaterial);
 scene.add(sun);
+
+// Enhanced corona effect
+const coronaGeometry = new THREE.SphereGeometry(60, 64, 64);
+const coronaMaterial = new THREE.MeshBasicMaterial({
+  color: 0xffaa44,
+  transparent: true,
+  opacity: 0.15,
+  side: THREE.BackSide,
+  blending: THREE.AdditiveBlending
+});
+const corona = new THREE.Mesh(coronaGeometry, coronaMaterial);
+scene.add(corona);
+
+function createSunFlare(radius, angle) {
+  const group = new THREE.Group();
+  
+  // Main flare cone
+  const flareGeometry = new THREE.ConeGeometry(4, radius, 32);
+  const flareMaterial = new THREE.MeshBasicMaterial({
+    color: 0xffdd44,
+    transparent: true,
+    opacity: 0.6
+  });
+  const flare = new THREE.Mesh(flareGeometry, flareMaterial);
+  
+  // Plasma trails
+  const trailGeometry = new THREE.ConeGeometry(2, radius * 1.5, 32);
+  const trailMaterial = new THREE.MeshBasicMaterial({
+    color: 0xff8833,
+    transparent: true,
+    opacity: 0.3
+  });
+  const trail = new THREE.Mesh(trailGeometry, trailMaterial);
+  trail.position.z = -radius * 0.25;
+  
+  // Bright core
+  const coreGeometry = new THREE.SphereGeometry(3, 16, 16);
+  const coreMaterial = new THREE.MeshBasicMaterial({
+    color: 0xffffaa,
+    transparent: true,
+    opacity: 0.8
+  });
+  const core = new THREE.Mesh(coreGeometry, coreMaterial);
+  core.position.z = radius * 0.1;
+  
+  group.add(flare);
+  group.add(trail);
+  group.add(core);
+  
+  group.rotation.z = angle;
+  group.position.x = Math.cos(angle) * 50;
+  group.position.y = Math.sin(angle) * 50;
+  
+  return group;
+}
+
+const sunFlares = [];
+for(let i = 0; i < 12; i++) {
+  const flare = createSunFlare(Math.random() * 20 + 20, i * Math.PI / 6);
+  sun.add(flare);
+  sunFlares.push(flare);
+}
 
 // Create enhanced planets with atmosphere
 function createPlanet(radius, color, orbitRadius, speed, hasAtmosphere = false) {
@@ -432,8 +646,27 @@ for (let i = 0; i < 2000; i++) {
   asteroidBelt.add(asteroid);
 }
 
-camera.position.z = 500;
-camera.position.y = 200;
+// Add nebulae
+function createNebula(position, size, color) {
+  const geometry = new THREE.SphereGeometry(size, 32, 32);
+  const material = new THREE.MeshPhongMaterial({
+    color: color,
+    transparent: true,
+    opacity: 0.3,
+    emissive: color,
+    emissiveIntensity: 0.5
+  });
+  const nebula = new THREE.Mesh(geometry, material);
+  nebula.position.set(position.x, position.y, position.z);
+  scene.add(nebula);
+  return nebula;
+}
+
+const nebulae = [
+  createNebula(new THREE.Vector3(-500, 200, -1000), 200, 0xff00ff),
+  createNebula(new THREE.Vector3(800, -300, -1500), 300, 0x00ffff),
+  createNebula(new THREE.Vector3(0, 600, -2000), 400, 0xff5500),
+];
 
 let isDragging = false;
 let previousMousePosition = { x: 0, y: 0 };
@@ -455,8 +688,24 @@ document.addEventListener('mousemove', (e) => {
   };
   
   const rotateSpeed = 0.005;
-  camera.position.x += deltaMove.x * rotateSpeed;
-  camera.position.y += deltaMove.y * rotateSpeed;
+  
+  // Calculate rotation angles
+  const theta = -deltaMove.x * rotateSpeed;
+  const phi = -deltaMove.y * rotateSpeed;
+  
+  // Convert current camera position to spherical coordinates
+  const radius = camera.position.length();
+  const currentPhi = Math.acos(camera.position.y / radius);
+  const currentTheta = Math.atan2(camera.position.z, camera.position.x);
+  
+  // Add rotation angles
+  const newTheta = currentTheta + theta;
+  const newPhi = Math.max(0.1, Math.min(Math.PI - 0.1, currentPhi + phi));
+  
+  // Convert back to Cartesian coordinates
+  camera.position.x = radius * Math.sin(newPhi) * Math.cos(newTheta);
+  camera.position.y = radius * Math.cos(newPhi);
+  camera.position.z = radius * Math.sin(newPhi) * Math.sin(newTheta);
   
   camera.lookAt(scene.position);
   
@@ -472,9 +721,21 @@ document.addEventListener('mouseup', () => {
 
 document.addEventListener('wheel', (e) => {
   const zoomSpeed = 0.1;
-  camera.position.multiplyScalar(1 + (e.deltaY * 0.001 * zoomSpeed));
+  const radius = camera.position.length();
+  const newRadius = radius * (1 + (e.deltaY * 0.001 * zoomSpeed));
+  
+  // Clamp radius between MIN_RADIUS and MAX_RADIUS
+  const clampedRadius = Math.max(MIN_RADIUS, Math.min(MAX_RADIUS, newRadius));
+  
+  camera.position.normalize();
+  camera.position.multiplyScalar(clampedRadius);
   camera.lookAt(scene.position);
 });
+
+const MIN_POLAR_ANGLE = 0.1;
+const MAX_POLAR_ANGLE = Math.PI - 0.1;
+const MIN_RADIUS = 100;
+const MAX_RADIUS = 2000;
 
 function animate() {
   requestAnimationFrame(animate);
@@ -492,6 +753,28 @@ function animate() {
   asteroidBelt.rotation.y += 0.0005;
   starField.rotation.y += 0.0001;
   
+  nebulae.forEach((nebula, i) => {
+    nebula.rotation.y += 0.0003;
+    nebula.rotation.x += 0.0002;
+    nebula.material.opacity = 0.2 + Math.sin(time * 0.5 + i) * 0.1;
+  });
+  
+  corona.rotation.y += 0.001;
+  corona.rotation.x += 0.0005;
+  corona.material.opacity = 0.1 + Math.sin(time * 0.5) * 0.05;
+  
+  sunFlares.forEach((flare, i) => {
+    const pulseSpeed = 2 + Math.sin(i) * 0.5;
+    const pulsePhase = i * 0.5;
+    flare.scale.y = 1 + Math.sin(time * pulseSpeed + pulsePhase) * 0.3;
+    flare.scale.x = 1 + Math.sin(time * pulseSpeed + pulsePhase) * 0.1;
+    flare.children.forEach((child, j) => {
+      child.material.opacity = (0.3 + Math.sin(time * 3 + i + j) * 0.2) * 
+        (j === 0 ? 0.6 : j === 1 ? 0.3 : 0.8);
+    });
+    flare.rotation.y = Math.sin(time * 0.5 + i) * 0.1;
+  });
+  
   renderer.render(scene, camera);
 }
 
@@ -499,6 +782,12 @@ window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+  
+  // Reset camera position on resize to maintain view
+  const radius = camera.position.length();
+  camera.position.normalize();
+  camera.position.multiplyScalar(radius);
+  camera.lookAt(scene.position);
 });
 
 window.addEventListener('load', () => {
@@ -511,7 +800,16 @@ animate();
 <div id="controls">
   <input id="categoryInput" type="text" placeholder="Enter a category">
   <button id="addCategoryBtn">Add Category</button>
-  <button id="spinBtn">Spin!</button>
+  <button id="spinBtn">
+    <svg id="spinBtnWheel" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="50" r="45" fill="none" stroke="#BB86FC" stroke-width="2"/>
+      <path d="M50 5 L50 20" stroke="#BB86FC" stroke-width="4" stroke-linecap="round"/>
+      <path d="M50 80 L50 95" stroke="#BB86FC" stroke-width="4" stroke-linecap="round"/>
+      <path d="M5 50 L20 50" stroke="#BB86FC" stroke-width="4" stroke-linecap="round"/>
+      <path d="M80 50 L95 50" stroke="#BB86FC" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="50" cy="50" r="5" fill="#BB86FC"/>
+    </svg>
+  </button>
 </div>
 
 <div id="wheelContainer">
@@ -591,11 +889,11 @@ function drawWheel() {
     sliceText.setAttribute('x', textPos.x);
     sliceText.setAttribute('y', textPos.y);
     sliceText.setAttribute('fill', '#fff');
-    sliceText.setAttribute('font-size', '6');
+    sliceText.classList.add('wheel-text');
     sliceText.setAttribute('text-anchor', 'middle');
     sliceText.setAttribute('alignment-baseline', 'middle');
     sliceText.setAttribute('transform', `rotate(${textAngle}, ${textPos.x}, ${textPos.y})`);
-    sliceText.textContent = category;
+    sliceText.textContent = category.toUpperCase();
 
     wheel.appendChild(path);
     wheel.appendChild(sliceText);
@@ -633,6 +931,10 @@ spinBtn.addEventListener('click', () => {
   wheel.style.transition = 'transform 4s cubic-bezier(0.25, 1, 0.25, 1)';
   wheel.style.transform = `rotate(${currentRotation}deg)`;
 
+  const spinBtnWheel = document.getElementById('spinBtnWheel');
+  spinBtnWheel.style.transition = 'transform 4s cubic-bezier(0.25, 1, 0.25, 1)';
+  spinBtnWheel.style.transform = `rotate(${randomSpin}deg)`;
+
   setTimeout(() => {
     animationInProgress = false;
     const normalizedRotation = currentRotation % 360;
@@ -642,12 +944,48 @@ spinBtn.addEventListener('click', () => {
     if (winnerIndex < 0) {
       winnerIndex += categories.length;
     }
-    result.textContent = `Result: ${categories[winnerIndex]}`;
+
+    // Create cosmic bullet effect
+    const bullet = document.createElement('div');
+    bullet.className = 'cosmic-bullet';
+    
+    // Position bullet at indicator
+    const indicator = document.querySelector('#indicator');
+    const indicatorRect = indicator.getBoundingClientRect();
+    bullet.style.left = `${indicatorRect.left + indicatorRect.width/2 - 10}px`;
+    bullet.style.top = `${indicatorRect.top + indicatorRect.height - 10}px`;
+    
+    document.body.appendChild(bullet);
+    
+    // Animate bullet to results
+    const resultRect = result.getBoundingClientRect();
+    const bulletAnimation = bullet.animate([
+      { 
+        left: `${indicatorRect.left + indicatorRect.width/2 - 10}px`,
+        top: `${indicatorRect.top + indicatorRect.height - 10}px`
+      },
+      {
+        left: `${resultRect.left + resultRect.width/2 - 10}px`,
+        top: `${resultRect.top + resultRect.height/2 - 10}px`
+      }
+    ], {
+      duration: 500,
+      easing: 'ease-in'
+    });
+
+    bullet.style.animation = 'cosmicBullet 0.5s ease-in';
+    
+    bulletAnimation.onfinish = () => {
+      result.textContent = `✨ ${categories[winnerIndex]} ✨`; 
+      setTimeout(() => bullet.remove(), 100);
+    };
 
     const finalDestination = currentRotation + (sliceAngle/2 - (normalizedRotation % sliceAngle));
     currentRotation = finalDestination;
     wheel.style.transition = 'none';
     wheel.style.transform = `rotate(${finalDestination}deg)`;
+    spinBtnWheel.style.transition = 'none';
+    spinBtnWheel.style.transform = 'rotate(0deg)';
   }, 4000);
 });
 
