@@ -94,6 +94,9 @@ body::after {
   margin-top: 30px;
   margin-bottom: 20px;
   z-index: 101;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 #controls input[type="text"] {
@@ -103,12 +106,13 @@ body::after {
   border-radius: 4px;
   background-color: #100020;
   color: #E0E0E0;
+  margin-bottom: 10px;
 }
 
 #controls button {
   padding: 8px 15px;
   font-size: 16px;
-  margin: 0 5px;
+  margin: 5px 5px;
   cursor: pointer;
   border: none;
   border-radius: 4px;
@@ -137,8 +141,8 @@ body::after {
 }
 
 @keyframes cosmicPulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.05); }
+  0%, 100% { transform: scale(1) perspective(800px) rotateX(15deg); }
+  50% { transform: scale(1.05) perspective(800px) rotateX(15deg); }
 }
 
 /* Swirling cosmic aura around wheel */
@@ -205,6 +209,35 @@ path.slice {
 @keyframes cosmicSlice {
   0% { filter: hue-rotate(0deg) saturate(1); }
   100% { filter: hue-rotate(360deg) saturate(2); }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  #wheelContainer {
+    position: static;
+    margin: 0 auto;
+    transform: perspective(400px) rotateX(15deg);
+  }
+  #wheel {
+    width: 280px;
+    height: 280px;
+  }
+  #indicator {
+    top: -25px;
+    margin-left: -12px;
+    border-left: 12px solid transparent;
+    border-right: 12px solid transparent;
+    border-bottom: 24px solid #BB86FC;
+  }
+  #controls {
+    margin-top: 20px;
+  }
+  #controls input[type="text"] {
+    width: 80%;
+  }
+  #result {
+    font-size: 18px;
+  }
 }
 </style>
 </head>
@@ -558,7 +591,7 @@ function drawWheel() {
     sliceText.setAttribute('x', textPos.x);
     sliceText.setAttribute('y', textPos.y);
     sliceText.setAttribute('fill', '#fff');
-    sliceText.setAttribute('font-size', '4');
+    sliceText.setAttribute('font-size', '6');
     sliceText.setAttribute('text-anchor', 'middle');
     sliceText.setAttribute('alignment-baseline', 'middle');
     sliceText.setAttribute('transform', `rotate(${textAngle}, ${textPos.x}, ${textPos.y})`);
