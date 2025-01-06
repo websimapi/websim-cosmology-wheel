@@ -122,14 +122,18 @@ body::after {
   transform: scale(1.05);
 }
 
+/* Modified to position the wheel in 3D above the cosmic background */
 #wheelContainer {
+  position: absolute;
+  top: 80px;
+  left: 50px;
   display: inline-block;
-  position: relative;
-  margin-top: 20px;
   box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
   border-radius: 50%;
-  /* Slight pulsing to radiate cosmic energy */
   animation: cosmicPulse 6s ease-in-out infinite;
+  transform: perspective(800px) rotateX(15deg);
+  transform-style: preserve-3d;
+  z-index: 200;
 }
 
 @keyframes cosmicPulse {
@@ -206,7 +210,6 @@ path.slice {
 </head>
 <body>
 
-<!-- FROM LINKED CONTENT: cosmic background info and loading message -->
 <div id="info">
   Use mouse to rotate view<br>
   Scroll to zoom in/out<br>
@@ -214,7 +217,6 @@ path.slice {
 </div>
 <div class="loading">Loading cosmic scene...</div>
 
-<!-- THREE.js and TWEEN.js for cosmic background -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/tween.js/18.6.4/tween.umd.js"></script>
 <script>
@@ -307,7 +309,6 @@ scene.add(sun);
 function createPlanet(radius, color, orbitRadius, speed, hasAtmosphere = false) {
   const planetGroup = new THREE.Group();
   
-  // Planet core
   const planetGeometry = new THREE.SphereGeometry(radius, 64, 64);
   const planetMaterial = new THREE.MeshPhongMaterial({
     color: color,
@@ -317,7 +318,6 @@ function createPlanet(radius, color, orbitRadius, speed, hasAtmosphere = false) 
   });
   const planet = new THREE.Mesh(planetGeometry, planetMaterial);
   
-  // Add atmosphere if specified
   if (hasAtmosphere) {
     const atmosphereGeometry = new THREE.SphereGeometry(radius * 1.1, 64, 64);
     const atmosphereMaterial = new THREE.MeshPhongMaterial({
@@ -338,7 +338,6 @@ function createPlanet(radius, color, orbitRadius, speed, hasAtmosphere = false) 
   
   planetGroup.position.x = orbitRadius;
   
-  // Add orbit line
   const orbitGeometry = new THREE.RingGeometry(orbitRadius - 0.5, orbitRadius + 0.5, 128);
   const orbitMaterial = new THREE.MeshBasicMaterial({
     color: 0x444444,
@@ -400,11 +399,9 @@ for (let i = 0; i < 2000; i++) {
   asteroidBelt.add(asteroid);
 }
 
-// Camera position
 camera.position.z = 500;
 camera.position.y = 200;
 
-// Orbit controls
 let isDragging = false;
 let previousMousePosition = { x: 0, y: 0 };
 
@@ -440,48 +437,37 @@ document.addEventListener('mouseup', () => {
   isDragging = false;
 });
 
-// Zoom control
 document.addEventListener('wheel', (e) => {
   const zoomSpeed = 0.1;
   camera.position.multiplyScalar(1 + (e.deltaY * 0.001 * zoomSpeed));
   camera.lookAt(scene.position);
 });
 
-// Animation loop
 function animate() {
   requestAnimationFrame(animate);
   
   const time = Date.now() * 0.001;
   
-  // Update sun shader time uniform
   sunMaterial.uniforms.time.value = time;
   
-  // Rotate planets
   planets.forEach(planetObj => {
     planetObj.orbit.rotation.y += planetObj.speed;
     planetObj.planet.rotation.y += planetObj.speed * 2;
   });
   
-  // Rotate sun
   sun.rotation.y += 0.001;
-  
-  // Rotate asteroid belt
   asteroidBelt.rotation.y += 0.0005;
-  
-  // Animate stars
   starField.rotation.y += 0.0001;
   
   renderer.render(scene, camera);
 }
 
-// Handle window resize
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-// Remove loading message
 window.addEventListener('load', () => {
   document.querySelector('.loading').style.display = 'none';
 });
@@ -489,9 +475,6 @@ window.addEventListener('load', () => {
 animate();
 </script>
 
-<!-- -------------------------------------------------------------------
-     SPINNER CODE (from current page, restated entirely)
--------------------------------------------------------------------- -->
 <div id="controls">
   <input id="categoryInput" type="text" placeholder="Enter a category">
   <button id="addCategoryBtn">Add Category</button>
@@ -514,7 +497,7 @@ const result = document.getElementById('result');
 
 let categories = [];
 let currentRotation = 0;
-const wheelSize = 100; // radius in the SVG
+const wheelSize = 100;
 let animationInProgress = false;
 
 const cosmicColors = [
@@ -637,7 +620,6 @@ spinBtn.addEventListener('click', () => {
 
 drawWheel();
 </script>
-
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
 </html>
