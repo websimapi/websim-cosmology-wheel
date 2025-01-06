@@ -42,8 +42,7 @@ canvas {
 }
 
 /* -------------------------------------------------------------------
-   ORIGINAL SPINNER CODE STYLES (from current page),
-   moved UI to the top
+   ORIGINAL SPINNER CODE STYLES (with cosmic influences)
 -------------------------------------------------------------------- */
 
 /* Body cosmic gradient and cosmic star shimmer overlay */
@@ -209,13 +208,6 @@ path.slice {
 </head>
 <body>
 
-<div id="info">
-  Use mouse to rotate view<br>
-  Scroll to zoom in/out<br>
-  Click on planets to focus
-</div>
-<div class="loading">Loading cosmic scene...</div>
-
 <div id="controls">
   <input id="categoryInput" type="text" placeholder="Enter a category">
   <button id="addCategoryBtn">Add Category</button>
@@ -229,12 +221,19 @@ path.slice {
 
 <div id="result"></div>
 
+<div id="info">
+  Use mouse to rotate view<br>
+  Scroll to zoom in/out<br>
+  Click on planets to focus
+</div>
+<div class="loading">Loading cosmic scene...</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/tween.js/18.6.4/tween.umd.js"></script>
 <script>
 /* -------------------------------------------------------------------
    ORIGINAL COSMIC CODE SCRIPTS (from linked content)
-   Modified to add more cosmic bodies and a nebula
+   Modified to add more cosmic bodies, comets, and a nebula
 -------------------------------------------------------------------- */
 
 // Custom Sun Shader
@@ -359,7 +358,7 @@ const sunMaterial = new THREE.ShaderMaterial({
 const sun = new THREE.Mesh(sunGeometry, sunMaterial);
 scene.add(sun);
 
-// Create enhanced planets with atmosphere
+// Create enhanced planets with atmosphere and optional rings
 function createPlanet(radius, color, orbitRadius, speed, hasAtmosphere = false, ring = false) {
   const planetGroup = new THREE.Group();
   
@@ -426,6 +425,7 @@ function createPlanet(radius, color, orbitRadius, speed, hasAtmosphere = false, 
   };
 }
 
+// Planets array
 const planets = [
   createPlanet(5, 0x993333, 100, 0.01), // Mercury
   createPlanet(8, 0xcc9966, 150, 0.008), // Venus
@@ -436,7 +436,7 @@ const planets = [
   createPlanet(20, 0xBBB58A, 450, 0.0015, false, true), // Saturn with rings
   createPlanet(18, 0x00FFFF, 550, 0.0013, true),        // Uranus with atmosphere
   createPlanet(17, 0x3399FF, 650, 0.0011, true),        // Neptune with atmosphere
-  createPlanet(4, 0x9966FF, 750, 0.0009)                // Pluto 
+  createPlanet(4, 0x9966FF, 750, 0.0009)                // Pluto
 ];
 
 // Enhanced asteroid belt
@@ -470,6 +470,51 @@ for (let i = 0; i < 3000; i++) {
   
   asteroid.scale.multiplyScalar(Math.random() * 0.5 + 0.5);
   asteroidBelt.add(asteroid);
+}
+
+/* -------------------------------------------------------------------
+   Create comets for extra cosmic detail
+--------------------------------------------------------------------*/
+const comets = [];
+for (let i = 0; i < 5; i++) {
+  createComet();
+}
+
+function createComet() {
+  const cometGroup = new THREE.Group();
+
+  // Comet head
+  const cometHeadGeometry = new THREE.SphereGeometry(1.5, 16, 16);
+  const cometHeadMaterial = new THREE.MeshPhongMaterial({ color: 0xEEEEEE, emissive: 0x666666 });
+  const cometHead = new THREE.Mesh(cometHeadGeometry, cometHeadMaterial);
+  cometGroup.add(cometHead);
+
+  // Comet tail (simple plane)
+  const cometTailGeometry = new THREE.PlaneGeometry(0.5, 10);
+  const cometTailMaterial = new THREE.MeshBasicMaterial({
+    color: 0xEEEEEE,
+    transparent: true,
+    opacity: 0.5,
+    side: THREE.DoubleSide
+  });
+  const cometTail = new THREE.Mesh(cometTailGeometry, cometTailMaterial);
+  cometTail.position.y = -5.5;
+  cometTail.rotation.x = Math.PI / 2;
+  cometGroup.add(cometTail);
+
+  // Random position in space
+  cometGroup.position.set(
+    THREE.MathUtils.randFloatSpread(2000),
+    THREE.MathUtils.randFloatSpread(2000),
+    THREE.MathUtils.randFloatSpread(2000)
+  );
+
+  // Slight random scale
+  let scaleFactor = Math.random() * 2 + 1;
+  cometGroup.scale.set(scaleFactor, scaleFactor, scaleFactor);
+
+  scene.add(cometGroup);
+  comets.push({ group: cometGroup, speed: Math.random() * 0.2 + 0.05 });
 }
 
 // Camera position
@@ -544,6 +589,12 @@ function animate() {
   
   // Animate stars
   starField.rotation.y += 0.0001;
+
+  // Animate comets
+  comets.forEach(c => {
+    c.group.position.x -= c.speed;
+    c.group.position.y -= c.speed * 0.3;
+  });
   
   renderer.render(scene, camera);
 }
