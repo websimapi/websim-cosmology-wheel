@@ -98,8 +98,8 @@ body::after {
   background: rgba(0,0,0,0.7);
   padding: 15px;
   border-radius: 10px;
-  box-shadow: 0 0 20px rgba(122, 0, 245, 0.3);
   z-index: 201;
+  box-shadow: 0 0 20px rgba(122, 0, 245, 0.3);
 }
 
 #controls input[type="text"] {
@@ -184,8 +184,9 @@ body::after {
 
 #result {
   position: fixed;
-  top: 300px;
-  left: 200px;
+  top: 20px;
+  right: 20px;  
+  left: auto;    
   transform: none;
   background: rgba(0,0,0,0.7);
   padding: 10px 20px;
@@ -242,15 +243,89 @@ const sunFragmentShader = `
   varying vec2 vUv;
   varying vec3 vNormal;
   
+  // Noise functions
+  vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+  vec4 mod289(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+  vec4 permute(vec4 x) { return mod289(((x*34.0)+1.0)*x); }
+  vec4 taylorInvSqrt(vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; }
+  vec3 fade(vec3 t) { return t*t*t*(t*(t*6.0-15.0)+10.0); }
+
+  float snoise(vec3 v) {
+    const vec2 C = vec2(1.0/6.0, 1.0/3.0);
+    const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
+
+    vec3 i  = floor(v + dot(v, C.yyy));
+    vec3 x0 = v - i + dot(i, C.xxx);
+    vec3 g = step(x0.yzx, x0.xyz);
+    vec3 l = 1.0 - g;
+    vec3 i1 = min(g.xyz, l.zxy);
+    vec3 i2 = max(g.xyz, l.zxy);
+    vec3 x1 = x0 - i1 + C.xxx;
+    vec3 x2 = x0 - i2 + C.yyy;
+    vec3 x3 = x0 - D.yyy;
+
+    i = mod289(i);
+    vec4 p = permute(permute(permute(
+              i.z + vec4(0.0, i1.z, i2.z, 1.0))
+            + i.y + vec4(0.0, i1.y, i2.y, 1.0))
+            + i.x + vec4(0.0, i1.x, i2.x, 1.0));
+
+    float n_ = 0.142857142857;
+    vec3 ns = n_ * D.wyz - D.xzx;
+    vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
+    vec4 x_ = floor(j * ns.z);
+    vec4 y_ = floor(j - 7.0 * x_);
+    vec4 x = x_ *ns.x + ns.yyyy;
+    vec4 y = y_ *ns.x + ns.yyyy;
+    vec4 h = 1.0 - abs(x) - abs(y);
+    vec4 b0 = vec4(x.xy, y.xy);
+    vec4 b1 = vec4(x.zw, y.zw);
+    vec4 s0 = floor(b0)*2.0 + 1.0;
+    vec4 s1 = floor(b1)*2.0 + 1.0;
+    vec4 sh = -step(h, vec4(0.0));
+    vec4 a0 = b0.xzyw + s0.xzyw*sh.xxyy;
+    vec4 a1 = b1.xzyw + s1.xzyw*sh.zzww;
+    vec3 p0 = vec3(a0.xy, h.x);
+    vec3 p1 = vec3(a0.zw, h.y);
+    vec3 p2 = vec3(a1.xy, h.z);
+    vec3 p3 = vec3(a1.zw, h.w);
+
+    vec4 norm = taylorInvSqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2,p2), dot(p3,p3)));
+    p0 *= norm.x;
+    p1 *= norm.y;
+    p2 *= norm.z;
+    p3 *= norm.w;
+
+    vec4 m = max(0.6 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0);
+    m = m * m;
+    return 42.0 * dot(m*m, vec4(dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3)));
+  }
+  
   void main() {
     float intensity = pow(0.8 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 2.0);
-    vec3 sunColor = vec3(1.0, 0.85, 0.3);
-    vec3 atmosphereColor = vec3(1.0, 0.6, 0.1);
     
-    // Create sun surface patterns
-    float pattern = sin(vUv.x * 20.0 + time) * sin(vUv.y * 20.0 + time) * 0.1;
+    // Create more detailed sun surface with multiple noise layers
+    float noise1 = snoise(vec3(vUv * 20.0, time * 0.5));
+    float noise2 = snoise(vec3(vUv * 40.0 + 100.0, time * 0.3));
+    float noise3 = snoise(vec3(vUv * 60.0 - 100.0, time * 0.7));
     
-    vec3 finalColor = mix(sunColor, atmosphereColor, intensity + pattern);
+    float pattern = noise1 * 0.5 + noise2 * 0.25 + noise3 * 0.125;
+    
+    // Dynamic color variation
+    vec3 sunColor1 = vec3(1.0, 0.85, 0.3);
+    vec3 sunColor2 = vec3(1.0, 0.6, 0.1);
+    vec3 sunColor3 = vec3(1.0, 0.4, 0.0);
+    
+    vec3 finalColor = mix(
+      mix(sunColor1, sunColor2, pattern),
+      sunColor3,
+      intensity
+    );
+    
+    // Add pulsing glow
+    float glow = sin(time) * 0.1 + 0.9;
+    finalColor *= glow;
+    
     gl_FragColor = vec4(finalColor, 1.0);
   }
 `;
@@ -342,32 +417,75 @@ for(let i = 0; i < 8; i++) {
   sunFlares.push(flare);
 }
 
-// Create enhanced planets with atmosphere
+// Enhanced asteroid belt
+const asteroidBelt = new THREE.Object3D();
+scene.add(asteroidBelt);
+
+const asteroidGeometries = [
+  new THREE.IcosahedronGeometry(0.5, 0),
+  new THREE.TetrahedronGeometry(0.5, 0),
+  new THREE.OctahedronGeometry(0.5, 0)
+];
+
+for (let i = 0; i < 2000; i++) {
+  const geometry = asteroidGeometries[Math.floor(Math.random() * asteroidGeometries.length)];
+  const asteroidMaterial = new THREE.MeshPhongMaterial({
+    color: 0x666666,
+    flatShading: true,
+    shininess: 0
+  });
+  const asteroid = new THREE.Mesh(geometry, asteroidMaterial);
+  
+  const angle = Math.random() * Math.PI * 2;
+  const radius = 280 + Math.random() * 50;
+  asteroid.position.x = Math.cos(angle) * radius;
+  asteroid.position.z = Math.sin(angle) * radius;
+  asteroid.position.y = (Math.random() - 0.5) * 50;
+  
+  asteroid.rotation.x = Math.random() * Math.PI;
+  asteroid.rotation.y = Math.random() * Math.PI;
+  asteroid.rotation.z = Math.random() * Math.PI;
+  
+  asteroid.scale.multiplyScalar(Math.random() * 0.5 + 0.5);
+  asteroidBelt.add(asteroid);
+}
+
+// Enhanced planet creation with more detailed atmospheres and surface features
 function createPlanet(radius, color, orbitRadius, speed, hasAtmosphere = false) {
   const planetGroup = new THREE.Group();
   
-  const planetGeometry = new THREE.SphereGeometry(radius, 64, 64);
+  // Add surface detail with displacement map
+  const displacementMap = new THREE.TextureLoader().load('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
+  
+  const planetGeometry = new THREE.SphereGeometry(radius, 128, 128);
   const planetMaterial = new THREE.MeshPhongMaterial({
     color: color,
     shininess: 30,
-    bumpScale: 0.5,
-    specular: new THREE.Color(0x333333)
+    bumpScale: 1.0,
+    displacementMap: displacementMap,
+    displacementScale: radius * 0.05,
+    specular: new THREE.Color(0x444444)
   });
+  
   const planet = new THREE.Mesh(planetGeometry, planetMaterial);
   
   if (hasAtmosphere) {
-    const atmosphereGeometry = new THREE.SphereGeometry(radius * 1.1, 64, 64);
-    const atmosphereMaterial = new THREE.MeshPhongMaterial({
-      color: color,
-      transparent: true,
-      opacity: 0.2,
-      side: THREE.BackSide
-    });
-    const atmosphere = new THREE.Mesh(atmosphereGeometry, atmosphereMaterial);
-    planetGroup.add(atmosphere);
+    // Enhanced multi-layer atmosphere
+    const atmosphereLayers = 3;
+    for(let i = 0; i < atmosphereLayers; i++) {
+      const scale = 1.1 + (i * 0.05);
+      const atmosphereGeometry = new THREE.SphereGeometry(radius * scale, 64, 64);
+      const atmosphereMaterial = new THREE.MeshPhongMaterial({
+        color: color,
+        transparent: true,
+        opacity: 0.1 - (i * 0.02),
+        side: THREE.BackSide,
+        blending: THREE.AdditiveBlending
+      });
+      const atmosphere = new THREE.Mesh(atmosphereGeometry, atmosphereMaterial);
+      planetGroup.add(atmosphere);
+    }
   }
-  
-  planetGroup.add(planet);
   
   const orbitObject = new THREE.Object3D();
   orbitObject.add(planetGroup);
@@ -403,59 +521,55 @@ const planets = [
   createPlanet(25, 0xffcc99, 350, 0.002, true), // Jupiter with atmosphere
 ];
 
-// Enhanced asteroid belt
-const asteroidBelt = new THREE.Object3D();
-scene.add(asteroidBelt);
-
-const asteroidGeometries = [
-  new THREE.IcosahedronGeometry(0.5, 0),
-  new THREE.TetrahedronGeometry(0.5, 0),
-  new THREE.OctahedronGeometry(0.5, 0)
-];
-
-for (let i = 0; i < 2000; i++) {
-  const geometry = asteroidGeometries[Math.floor(Math.random() * asteroidGeometries.length)];
-  const asteroidMaterial = new THREE.MeshPhongMaterial({
-    color: 0x666666,
-    flatShading: true,
-    shininess: 0
-  });
-  const asteroid = new THREE.Mesh(geometry, asteroidMaterial);
+// Add volumetric nebula function
+function createVolumetricNebula(position, size, color) {
+  const particleCount = 1000;
+  const geometry = new THREE.BufferGeometry();
+  const positions = new Float32Array(particleCount * 3);
+  const colors = new Float32Array(particleCount * 3);
+  const scales = new Float32Array(particleCount);
   
-  const angle = Math.random() * Math.PI * 2;
-  const radius = 280 + Math.random() * 50;
-  asteroid.position.x = Math.cos(angle) * radius;
-  asteroid.position.z = Math.sin(angle) * radius;
-  asteroid.position.y = (Math.random() - 0.5) * 50;
+  const baseColor = new THREE.Color(color);
   
-  asteroid.rotation.x = Math.random() * Math.PI;
-  asteroid.rotation.y = Math.random() * Math.PI;
-  asteroid.rotation.z = Math.random() * Math.PI;
+  for(let i = 0; i < particleCount; i++) {
+    const radius = Math.random() * size;
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.random() * Math.PI;
+    
+    positions[i * 3] = position.x + (radius * Math.sin(phi) * Math.cos(theta));
+    positions[i * 3 + 1] = position.y + (radius * Math.sin(phi) * Math.sin(theta));
+    positions[i * 3 + 2] = position.z + (radius * Math.cos(phi));
+    
+    const colorVariation = Math.random() * 0.2 - 0.1;
+    colors[i * 3] = baseColor.r + colorVariation;
+    colors[i * 3 + 1] = baseColor.g + colorVariation;
+    colors[i * 3 + 2] = baseColor.b + colorVariation;
+    
+    scales[i] = Math.random() * size * 0.1;
+  }
   
-  asteroid.scale.multiplyScalar(Math.random() * 0.5 + 0.5);
-  asteroidBelt.add(asteroid);
-}
-
-// Add nebulae
-function createNebula(position, size, color) {
-  const geometry = new THREE.SphereGeometry(size, 32, 32);
-  const material = new THREE.MeshPhongMaterial({
-    color: color,
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  geometry.setAttribute('scale', new THREE.BufferAttribute(scales, 1));
+  
+  const material = new THREE.PointsMaterial({
+    size: 5,
+    vertexColors: true,
     transparent: true,
-    opacity: 0.3,
-    emissive: color,
-    emissiveIntensity: 0.5
+    opacity: 0.6,
+    blending: THREE.AdditiveBlending
   });
-  const nebula = new THREE.Mesh(geometry, material);
-  nebula.position.set(position.x, position.y, position.z);
-  scene.add(nebula);
-  return nebula;
+  
+  const points = new THREE.Points(geometry, material);
+  scene.add(points);
+  return points;
 }
 
+// Replace old nebulae with volumetric ones
 const nebulae = [
-  createNebula(new THREE.Vector3(-500, 200, -1000), 200, 0xff00ff),
-  createNebula(new THREE.Vector3(800, -300, -1500), 300, 0x00ffff),
-  createNebula(new THREE.Vector3(0, 600, -2000), 400, 0xff5500),
+  createVolumetricNebula(new THREE.Vector3(-500, 200, -1000), 200, 0xff00ff),
+  createVolumetricNebula(new THREE.Vector3(800, -300, -1500), 300, 0x00ffff),
+  createVolumetricNebula(new THREE.Vector3(0, 600, -2000), 400, 0xff5500),
 ];
 
 let isDragging = false;
@@ -518,7 +632,21 @@ function animate() {
   nebulae.forEach((nebula, i) => {
     nebula.rotation.y += 0.0003;
     nebula.rotation.x += 0.0002;
-    nebula.material.opacity = 0.2 + Math.sin(time * 0.5 + i) * 0.1;
+    
+    // Animate individual particles
+    const positions = nebula.geometry.attributes.position.array;
+    const scales = nebula.geometry.attributes.scale.array;
+    
+    for(let i = 0; i < positions.length; i += 3) {
+      const angle = time * 0.1;
+      const distance = Math.sqrt(positions[i] * positions[i] + positions[i+2] * positions[i+2]);
+      positions[i] = Math.cos(angle) * distance;
+      positions[i+2] = Math.sin(angle) * distance;
+      scales[i/3] = Math.sin(time + i) * 2 + 3;
+    }
+    
+    nebula.geometry.attributes.position.needsUpdate = true;
+    nebula.geometry.attributes.scale.needsUpdate = true;
   });
   
   corona.rotation.y += 0.001;
