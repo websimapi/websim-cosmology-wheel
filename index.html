@@ -327,36 +327,6 @@ text.wheel-text {
     --trail-angle: -90deg;
   }
 }
-
-.flux-toggle {
-  margin-left: 10px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-}
-
-.flux-toggle input {
-  display: none;
-}
-
-.snail-icon {
-  transition: all 0.3s ease;
-  opacity: 0.5;
-}
-
-.flux-toggle input:checked + .snail-icon {
-  opacity: 1;
-  filter: drop-shadow(0 0 5px #BB86FC);
-}
-
-/* Update category image styling */
-.category-image {
-  width: 20px;
-  height: 20px; 
-  position: absolute;
-  transform-origin: center;
-  filter: brightness(1.2) drop-shadow(0 0 3px rgba(187,134,252,0.5));
-}
 </style>
 </head>
 <body>
@@ -806,14 +776,6 @@ animate();
       <circle cx="50" cy="50" r="5" fill="#BB86FC"/>
     </svg>
   </button>
-  <label class="flux-toggle">
-    <input type="checkbox" id="fluxToggle">
-    <svg class="snail-icon" viewBox="0 0 100 100" width="30" height="30">
-      <path d="M50,20 Q65,20 75,30 T80,50 Q80,65 70,75 T50,80 Q35,80 25,70 T20,50 Q20,35 30,25 T50,20Z" 
-            fill="#BB86FC" stroke="#ffffff" stroke-width="2"/>
-      <circle cx="60" cy="40" r="5" fill="#ffffff"/>
-    </svg>
-  </label>
 </div>
 
 <div id="wheelContainer">
@@ -834,7 +796,6 @@ let categories = [];
 let currentRotation = 0;
 const wheelSize = 100;
 let animationInProgress = false;
-let fluxEnabled = false;
 
 const cosmicColors = [
   'hsl(265, 80%, 60%)',
@@ -902,20 +863,6 @@ function drawWheel() {
 
     wheel.appendChild(path);
     wheel.appendChild(sliceText);
-
-    if (fluxEnabled) {
-      const imagePos = polarToCartesian(50, 50, 40, textAngle);
-      const image = document.createElementNS('http://www.w3.org/2000/svg', 'image');
-      image.setAttribute('x', imagePos.x - 10);
-      image.setAttribute('y', imagePos.y - 10);
-      image.setAttribute('width', '20');
-      image.setAttribute('height', '20');
-      image.setAttribute('href', category);
-      image.setAttribute('alt', category);
-      image.classList.add('category-image');
-      image.setAttribute('transform', `rotate(${textAngle}, ${imagePos.x}, ${imagePos.y})`);
-      wheel.appendChild(image);
-    }
   });
 }
 
@@ -1006,11 +953,6 @@ spinBtn.addEventListener('click', () => {
     spinBtnWheel.style.transition = 'none';
     spinBtnWheel.style.transform = 'rotate(0deg)';
   }, 4000);
-});
-
-document.getElementById('fluxToggle').addEventListener('change', (e) => {
-  fluxEnabled = e.target.checked;
-  drawWheel();
 });
 
 drawWheel();
