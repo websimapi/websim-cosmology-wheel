@@ -210,10 +210,11 @@ path.slice {
   100% { filter: hue-rotate(360deg) saturate(2); }
 }
 
-/* Update wheel text font size */
-text.wheel-text {
-  font-size: 6px !important;
-  font-weight: bold;
+/* Update wheel text font size and styling */
+text.wheel-text { 
+  font-size: 7.5px !important; 
+  font-weight: 900; 
+  text-transform: uppercase;
   text-shadow: 0 0 3px rgba(255,255,255,0.5);
 }
 
@@ -247,20 +248,50 @@ text.wheel-text {
   pointer-events: none;
   opacity: 0;
   z-index: 1000;
+  filter: blur(2px);
+}
+
+.cosmic-bullet::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 200%;
+  height: 4px;
+  background: linear-gradient(90deg, transparent, #BB86FC, transparent);
+  transform: translate(-50%, -50%) rotate(var(--trail-angle));
+  transform-origin: center;
+  opacity: 0.8;
+}
+
+.cosmic-bullet::after {
+  content: '';
+  position: absolute; 
+  top: 50%;
+  left: 50%;
+  width: 300%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(187,134,252,0.4), transparent);
+  transform: translate(-50%, -50%) rotate(var(--trail-angle));
+  transform-origin: center;
+  filter: blur(2px);
 }
 
 @keyframes cosmicBullet {
   0% {
     transform: scale(0.1);
     opacity: 1;
+    --trail-angle: 0deg;
   }
   50% {
     transform: scale(2);
     opacity: 0.8;
+    --trail-angle: -45deg;
   }
   100% {
-    transform: scale(0.1);
+    transform: scale(0.1); 
     opacity: 0;
+    --trail-angle: -90deg;
   }
 }
 </style>
@@ -697,7 +728,7 @@ function drawWheel() {
     sliceText.setAttribute('text-anchor', 'middle');
     sliceText.setAttribute('alignment-baseline', 'middle');
     sliceText.setAttribute('transform', `rotate(${textAngle}, ${textPos.x}, ${textPos.y})`);
-    sliceText.textContent = category;
+    sliceText.textContent = category.toUpperCase();
 
     wheel.appendChild(path);
     wheel.appendChild(sliceText);
