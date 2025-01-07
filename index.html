@@ -209,6 +209,33 @@ path.slice {
   0% { filter: hue-rotate(0deg) saturate(1); }
   100% { filter: hue-rotate(360deg) saturate(2); }
 }
+
+/* Update wheel text font size */
+text.wheel-text {
+  font-size: 6px !important;
+  font-weight: bold;
+  text-shadow: 0 0 3px rgba(255,255,255,0.5);
+}
+
+/* Style for spin button mini-wheel */
+#spinBtnWheel {
+  width: 30px;
+  height: 30px;
+  vertical-align: middle;
+  margin-left: 5px;
+  animation: spin-glow 2s ease-in-out infinite;
+}
+
+@keyframes spin-glow {
+  0% { filter: drop-shadow(0 0 2px #7A00F5); }
+  50% { filter: drop-shadow(0 0 8px #BB86FC); }
+  100% { filter: drop-shadow(0 0 2px #7A00F5); }
+}
+
+#spinBtn svg {
+  margin-left: 5px;
+  vertical-align: middle;
+}
 </style>
 </head>
 <body>
@@ -550,7 +577,17 @@ animate();
 <div id="controls">
   <input id="categoryInput" type="text" placeholder="Enter a category">
   <button id="addCategoryBtn">Add Category</button>
-  <button id="spinBtn">Spin!</button>
+  <button id="spinBtn">
+    Spin!
+    <svg id="spinBtnWheel" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="50" r="45" fill="none" stroke="#BB86FC" stroke-width="2"/>
+      <path d="M50 5 L50 20" stroke="#BB86FC" stroke-width="4" stroke-linecap="round"/>
+      <path d="M50 80 L50 95" stroke="#BB86FC" stroke-width="4" stroke-linecap="round"/>
+      <path d="M5 50 L20 50" stroke="#BB86FC" stroke-width="4" stroke-linecap="round"/>
+      <path d="M80 50 L95 50" stroke="#BB86FC" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="50" cy="50" r="5" fill="#BB86FC"/>
+    </svg>
+  </button>
 </div>
 
 <div id="wheelContainer">
@@ -630,7 +667,7 @@ function drawWheel() {
     sliceText.setAttribute('x', textPos.x);
     sliceText.setAttribute('y', textPos.y);
     sliceText.setAttribute('fill', '#fff');
-    sliceText.setAttribute('font-size', '4');
+    sliceText.classList.add('wheel-text');
     sliceText.setAttribute('text-anchor', 'middle');
     sliceText.setAttribute('alignment-baseline', 'middle');
     sliceText.setAttribute('transform', `rotate(${textAngle}, ${textPos.x}, ${textPos.y})`);
@@ -672,6 +709,10 @@ spinBtn.addEventListener('click', () => {
   wheel.style.transition = 'transform 4s cubic-bezier(0.25, 1, 0.25, 1)';
   wheel.style.transform = `rotate(${currentRotation}deg)`;
 
+  const spinBtnWheel = document.getElementById('spinBtnWheel');
+  spinBtnWheel.style.transition = 'transform 4s cubic-bezier(0.25, 1, 0.25, 1)';
+  spinBtnWheel.style.transform = `rotate(${randomSpin}deg)`;
+
   setTimeout(() => {
     animationInProgress = false;
     const normalizedRotation = currentRotation % 360;
@@ -687,6 +728,8 @@ spinBtn.addEventListener('click', () => {
     currentRotation = finalDestination;
     wheel.style.transition = 'none';
     wheel.style.transform = `rotate(${finalDestination}deg)`;
+    spinBtnWheel.style.transition = 'none';
+    spinBtnWheel.style.transform = 'rotate(0deg)';
   }, 4000);
 });
 
