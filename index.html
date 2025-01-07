@@ -688,8 +688,24 @@ document.addEventListener('mousemove', (e) => {
   };
   
   const rotateSpeed = 0.005;
-  camera.position.x += deltaMove.x * rotateSpeed;
-  camera.position.y += deltaMove.y * rotateSpeed;
+  
+  // Calculate rotation angles
+  const theta = -deltaMove.x * rotateSpeed;
+  const phi = -deltaMove.y * rotateSpeed;
+  
+  // Convert current camera position to spherical coordinates
+  const radius = camera.position.length();
+  const currentPhi = Math.acos(camera.position.y / radius);
+  const currentTheta = Math.atan2(camera.position.z, camera.position.x);
+  
+  // Add rotation angles
+  const newTheta = currentTheta + theta;
+  const newPhi = Math.max(0.1, Math.min(Math.PI - 0.1, currentPhi + phi));
+  
+  // Convert back to Cartesian coordinates
+  camera.position.x = radius * Math.sin(newPhi) * Math.cos(newTheta);
+  camera.position.y = radius * Math.cos(newPhi);
+  camera.position.z = radius * Math.sin(newPhi) * Math.sin(newTheta);
   
   camera.lookAt(scene.position);
   
@@ -705,9 +721,21 @@ document.addEventListener('mouseup', () => {
 
 document.addEventListener('wheel', (e) => {
   const zoomSpeed = 0.1;
-  camera.position.multiplyScalar(1 + (e.deltaY * 0.001 * zoomSpeed));
+  const radius = camera.position.length();
+  const newRadius = radius * (1 + (e.deltaY * 0.001 * zoomSpeed));
+  
+  // Clamp radius between MIN_RADIUS and MAX_RADIUS
+  const clampedRadius = Math.max(MIN_RADIUS, Math.min(MAX_RADIUS, newRadius));
+  
+  camera.position.normalize();
+  camera.position.multiplyScalar(clampedRadius);
   camera.lookAt(scene.position);
 });
+
+const MIN_POLAR_ANGLE = 0.1;
+const MAX_POLAR_ANGLE = Math.PI - 0.1;
+const MIN_RADIUS = 100;
+const MAX_RADIUS = 2000;
 
 function animate() {
   requestAnimationFrame(animate);
@@ -754,6 +782,12 @@ window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+  
+  // Reset camera position on resize to maintain view
+  const radius = camera.position.length();
+  camera.position.normalize();
+  camera.position.multiplyScalar(radius);
+  camera.lookAt(scene.position);
 });
 
 window.addEventListener('load', () => {
