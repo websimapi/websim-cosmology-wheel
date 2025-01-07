@@ -236,6 +236,33 @@ text.wheel-text {
   margin-left: 5px;
   vertical-align: middle;
 }
+
+/* Add cosmic bullet styles */
+.cosmic-bullet {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  background: radial-gradient(circle at center, #BB86FC, transparent);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 1000;
+}
+
+@keyframes cosmicBullet {
+  0% {
+    transform: scale(0.1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(2);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(0.1);
+    opacity: 0;
+  }
+}
 </style>
 </head>
 <body>
@@ -578,7 +605,6 @@ animate();
   <input id="categoryInput" type="text" placeholder="Enter a category">
   <button id="addCategoryBtn">Add Category</button>
   <button id="spinBtn">
-    Spin!
     <svg id="spinBtnWheel" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
       <circle cx="50" cy="50" r="45" fill="none" stroke="#BB86FC" stroke-width="2"/>
       <path d="M50 5 L50 20" stroke="#BB86FC" stroke-width="4" stroke-linecap="round"/>
@@ -722,7 +748,41 @@ spinBtn.addEventListener('click', () => {
     if (winnerIndex < 0) {
       winnerIndex += categories.length;
     }
-    result.textContent = `Result: ${categories[winnerIndex]}`;
+
+    // Create cosmic bullet effect
+    const bullet = document.createElement('div');
+    bullet.className = 'cosmic-bullet';
+    
+    // Position bullet at indicator
+    const indicator = document.querySelector('#indicator');
+    const indicatorRect = indicator.getBoundingClientRect();
+    bullet.style.left = `${indicatorRect.left + indicatorRect.width/2 - 10}px`;
+    bullet.style.top = `${indicatorRect.top + indicatorRect.height - 10}px`;
+    
+    document.body.appendChild(bullet);
+    
+    // Animate bullet to results
+    const resultRect = result.getBoundingClientRect();
+    const bulletAnimation = bullet.animate([
+      { 
+        left: `${indicatorRect.left + indicatorRect.width/2 - 10}px`,
+        top: `${indicatorRect.top + indicatorRect.height - 10}px`
+      },
+      {
+        left: `${resultRect.left + resultRect.width/2 - 10}px`,
+        top: `${resultRect.top + resultRect.height/2 - 10}px`
+      }
+    ], {
+      duration: 500,
+      easing: 'ease-in'
+    });
+
+    bullet.style.animation = 'cosmicBullet 0.5s ease-in';
+    
+    bulletAnimation.onfinish = () => {
+      result.textContent = `Result: ${categories[winnerIndex]}`;
+      setTimeout(() => bullet.remove(), 100);
+    };
 
     const finalDestination = currentRotation + (sliceAngle/2 - (normalizedRotation % sliceAngle));
     currentRotation = finalDestination;
