@@ -128,40 +128,6 @@ body::after {
   transform: scale(1.05);
 }
 
-.input-group {
-  display: flex;
-  align-items: center;
-  margin-bottom: 10px;
-}
-
-.category-image-container {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 10px;
-  padding: 10px;
-  background: rgba(0,0,0,0.3);
-  border-radius: 5px;
-}
-
-.category-image {
-  width: 50px;
-  height: 50px;
-  object-fit: cover;
-  border-radius: 5px;
-  border: 2px solid #BB86FC;
-  box-shadow: 0 0 10px rgba(187,134,252,0.5);
-}
-
-#fluxIcon {
-  transition: transform 0.3s ease;
-}
-
-#fluxIcon:hover {
-  transform: scale(1.1);
-  filter: drop-shadow(0 0 5px #BB86FC);
-}
-
 #wheelContainer {
   position: fixed;
   top: 100px;
@@ -360,6 +326,36 @@ text.wheel-text {
     opacity: 0;
     --trail-angle: -90deg;
   }
+}
+
+.flux-toggle {
+  margin-left: 10px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+
+.flux-toggle input {
+  display: none;
+}
+
+.snail-icon {
+  transition: all 0.3s ease;
+  opacity: 0.5;
+}
+
+.flux-toggle input:checked + .snail-icon {
+  opacity: 1;
+  filter: drop-shadow(0 0 5px #BB86FC);
+}
+
+/* Update category image styling */
+.category-image {
+  width: 20px;
+  height: 20px; 
+  position: absolute;
+  transform-origin: center;
+  filter: brightness(1.2) drop-shadow(0 0 3px rgba(187,134,252,0.5));
 }
 </style>
 </head>
@@ -798,17 +794,7 @@ animate();
 </script>
 
 <div id="controls">
-  <div class="input-group">
-    <svg id="fluxIcon" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" width="30" height="30" style="cursor: pointer; vertical-align: middle; margin-right: 10px;">
-      <path d="M 50,20 C 30,20 15,35 15,50 C 15,65 30,80 50,80 C 70,80 85,65 85,50" 
-            fill="none" stroke="#BB86FC" stroke-width="8" stroke-linecap="round"/>
-      <circle cx="85" cy="50" r="8" fill="#BB86FC"/>
-      <animateTransform attributeName="transform" type="rotate" 
-                      from="0 50 50" to="360 50 50" dur="3s" 
-                      repeatCount="indefinite"/>
-    </svg>
-    <input id="categoryInput" type="text" placeholder="Enter a category">
-  </div>
+  <input id="categoryInput" type="text" placeholder="Enter a category">
   <button id="addCategoryBtn">Add Category</button>
   <button id="spinBtn">
     <svg id="spinBtnWheel" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
@@ -820,13 +806,35 @@ animate();
       <circle cx="50" cy="50" r="5" fill="#BB86FC"/>
     </svg>
   </button>
+  <label class="flux-toggle">
+    <input type="checkbox" id="fluxToggle">
+    <svg class="snail-icon" viewBox="0 0 100 100" width="30" height="30">
+      <path d="M50,20 Q65,20 75,30 T80,50 Q80,65 70,75 T50,80 Q35,80 25,70 T20,50 Q20,35 30,25 T50,20Z" 
+            fill="#BB86FC" stroke="#ffffff" stroke-width="2"/>
+      <circle cx="60" cy="40" r="5" fill="#ffffff"/>
+    </svg>
+  </label>
 </div>
 
+<div id="wheelContainer">
+  <div id="indicator"></div>
+  <svg id="wheel" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"></svg>
+</div>
+
+<div id="result"></div>
+
 <script>
+const wheel = document.getElementById('wheel');
+const spinBtn = document.getElementById('spinBtn');
+const addCategoryBtn = document.getElementById('addCategoryBtn');
+const categoryInput = document.getElementById('categoryInput');
+const result = document.getElementById('result');
+
 let categories = [];
 let currentRotation = 0;
 const wheelSize = 100;
 let animationInProgress = false;
+let fluxEnabled = false;
 
 const cosmicColors = [
   'hsl(265, 80%, 60%)',
@@ -894,6 +902,20 @@ function drawWheel() {
 
     wheel.appendChild(path);
     wheel.appendChild(sliceText);
+
+    if (fluxEnabled) {
+      const imagePos = polarToCartesian(50, 50, 40, textAngle);
+      const image = document.createElementNS('http://www.w3.org/2000/svg', 'image');
+      image.setAttribute('x', imagePos.x - 10);
+      image.setAttribute('y', imagePos.y - 10);
+      image.setAttribute('width', '20');
+      image.setAttribute('height', '20');
+      image.setAttribute('href', category);
+      image.setAttribute('alt', category);
+      image.classList.add('category-image');
+      image.setAttribute('transform', `rotate(${textAngle}, ${imagePos.x}, ${imagePos.y})`);
+      wheel.appendChild(image);
+    }
   });
 }
 
@@ -909,49 +931,11 @@ function getColor(index) {
   return cosmicColors[index % cosmicColors.length];
 }
 
-const wheel = document.getElementById('wheel');
-const spinBtn = document.getElementById('spinBtn');
-const addCategoryBtn = document.getElementById('addCategoryBtn');
-const categoryInput = document.getElementById('categoryInput');
-const result = document.getElementById('result');
-const controls = document.getElementById('controls');
-let imageContainer = null;
-
-function createImageContainer() {
-  if (!imageContainer) {
-    imageContainer = document.createElement('div');
-    imageContainer.className = 'category-image-container';
-    controls.appendChild(imageContainer);
-  }
-  return imageContainer;
-}
-
-function generateCategoryImages() {
-  const container = createImageContainer();
-  container.innerHTML = ''; // Clear existing images
-  
-  categories.forEach(category => {
-    const img = document.createElement('img');
-    img.className = 'category-image';
-    img.src = `https://source.unsplash.com/random/100x100?${encodeURIComponent(category)}`;
-    img.alt = category;
-    img.title = category;
-    container.appendChild(img);
-  });
-}
-
-document.getElementById('fluxIcon').addEventListener('click', generateCategoryImages);
-
 addCategoryBtn.addEventListener('click', () => {
   if (categoryInput.value.trim()) {
     categories.push(categoryInput.value.trim());
     categoryInput.value = '';
     drawWheel();
-    
-    // Update images if container exists
-    if (imageContainer) {
-      generateCategoryImages();
-    }
   }
 });
 
@@ -1024,16 +1008,13 @@ spinBtn.addEventListener('click', () => {
   }, 4000);
 });
 
+document.getElementById('fluxToggle').addEventListener('change', (e) => {
+  fluxEnabled = e.target.checked;
+  drawWheel();
+});
+
 drawWheel();
 </script>
-
-<div id="wheelContainer">
-  <div id="indicator"></div>
-  <svg id="wheel" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"></svg>
-</div>
-
-<div id="result"></div>
-
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
 </html>
