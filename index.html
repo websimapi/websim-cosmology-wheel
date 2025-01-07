@@ -189,10 +189,43 @@ body::after {
   left: auto;
   transform: none;
   background: rgba(0,0,0,0.7);
-  padding: 10px 20px;
-  border-radius: 10px;
+  padding: 20px 30px;
+  border-radius: 15px;
   z-index: 201;
-  box-shadow: 0 0 15px rgba(255, 0, 255, 0.3);
+  font-size: 24px;
+  font-weight: bold;
+  min-width: 300px;
+  text-align: center;
+  border: 2px solid rgba(187,134,252,0.5);
+  box-shadow: 
+    0 0 15px rgba(255, 0, 255, 0.3),
+    inset 0 0 20px rgba(187,134,252,0.3);
+  background: linear-gradient(
+    45deg,
+    rgba(0,0,0,0.7),
+    rgba(122,0,245,0.3),
+    rgba(187,134,252,0.3),
+    rgba(0,0,0,0.7)
+  );
+  animation: cosmicPulse 2s ease-in-out infinite;
+}
+
+@keyframes cosmicPulse {
+  0% {
+    box-shadow: 
+      0 0 15px rgba(255,0,255,0.3),
+      inset 0 0 20px rgba(187,134,252,0.3);
+  }
+  50% {
+    box-shadow:
+      0 0 25px rgba(255,0,255,0.5),
+      inset 0 0 30px rgba(187,134,252,0.5);
+  }
+  100% {
+    box-shadow:
+      0 0 15px rgba(255,0,255,0.3),
+      inset 0 0 20px rgba(187,134,252,0.3);
+  }
 }
 
 /* Hover glow for slices */
@@ -811,7 +844,7 @@ spinBtn.addEventListener('click', () => {
     bullet.style.animation = 'cosmicBullet 0.5s ease-in';
     
     bulletAnimation.onfinish = () => {
-      result.textContent = `Result: ${categories[winnerIndex]}`;
+      result.textContent = `✨ ${categories[winnerIndex]} ✨`; 
       setTimeout(() => bullet.remove(), 100);
     };
 
